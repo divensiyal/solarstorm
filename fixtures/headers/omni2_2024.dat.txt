@@ -1,0 +1,13 @@
+HTTP/1.1 200 OK
+Date: Sat, 19 Dec 2026 21:47:01 GMT
+Server: Apache
+Strict-Transport-Security: max-age=63072000; includeSubdomains; preload
+Content-Security-Policy: frame-ancestors 'self' *.gsfc.nasa.gov;
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET
+Last-Modified: Wed, 10 Dec 2025 17:19:43 GMT
+ETag: "2bf680-6459c3bf6ac75"
+Accept-Ranges: bytes
+Content-Length: 2881152
+Vary: Accept-Encoding
+

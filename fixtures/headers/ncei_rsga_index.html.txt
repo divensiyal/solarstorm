@@ -1,0 +1,12 @@
+HTTP/2 404 
+date: Sat, 19 Dec 2026 21:47:06 GMT
+server: Apache
+strict-transport-security: max-age=31536000;
+last-modified: Mon, 19 Mar 2018 15:08:42 GMT
+accept-ranges: bytes
+content-length: 6405
+x-frame-options: SAMEORIGIN
+access-control-allow-origin: *
+access-control-allow-headers: X-Requested-With, Content-Type
+content-type: text/html; charset=UTF-8
+

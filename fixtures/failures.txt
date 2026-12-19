@@ -1,0 +1,2 @@
+FAILED ftp://ftp.swpc.noaa.gov/pub/indices/old_indices/2024_DSD.txt
+FAILED https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0193.jpg

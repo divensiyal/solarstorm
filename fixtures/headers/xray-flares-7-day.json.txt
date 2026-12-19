@@ -1,0 +1,20 @@
+HTTP/2 200 
+content-type: application/json
+content-length: 11048
+date: Sat, 19 Dec 2026 21:46:02 GMT
+strict-transport-security: max-age=31536000
+server: Apache
+last-modified: Sat, 19 Dec 2026 21:45:26 GMT
+etag: "2b28-663038ae5acee"
+accept-ranges: bytes
+cache-control: max-age=60
+expires: Sat, 19 Dec 2026 21:47:02 GMT
+access-control-allow-origin: *
+access-control-allow-headers: origin, x-requested-with, content-type
+access-control-allow-methods: PUT, GET, POST, DELETE, OPTIONS
+x-cache: Hit from cloudfront
+via: 1.1 af160f4504a0539433328f73887ea912.cloudfront.net (CloudFront)
+x-amz-cf-pop: IAD61-P1
+x-amz-cf-id: 8jIR6IDnPnwCmUq6y5JmP8ZBbCNpygdF92UsZYch48NrW5-2CDpU9g==
+age: 55
+

@@ -1,0 +1,12 @@
+220 FTP Server ready.
+331 Anonymous login ok, send your complete email address as your password
+230 Anonymous access granted, restrictions apply
+257 "/" is the current directory
+250 CWD command successful
+250 CWD command successful
+250 CWD command successful
+229 Entering Extended Passive Mode (|||50959|)
+200 Type set to I
+213 84899
+150 Opening BINARY mode data connection for 2024_RSGA.tar.gz (84899 bytes)
+226 Transfer complete

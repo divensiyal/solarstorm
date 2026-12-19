@@ -1,0 +1,17 @@
+HTTP/2 200 
+content-type: text/html;charset=UTF-8
+content-length: 7511
+date: Sat, 19 Dec 2026 21:46:57 GMT
+strict-transport-security: max-age=31536000
+server: Apache
+cache-control: max-age=60
+expires: Sat, 19 Dec 2026 21:47:57 GMT
+access-control-allow-origin: *
+access-control-allow-headers: origin, x-requested-with, content-type
+access-control-allow-methods: PUT, GET, POST, DELETE, OPTIONS
+vary: Accept-Encoding
+x-cache: Miss from cloudfront
+via: 1.1 95ad9d4dc596fb803e3114c8dbdc4b60.cloudfront.net (CloudFront)
+x-amz-cf-pop: IAD61-P1
+x-amz-cf-id: cMkpgbmXqM_S6S5dKaMsUa-fRZ678VtVmopRO7TZWThLhZgGKlimEg==
+

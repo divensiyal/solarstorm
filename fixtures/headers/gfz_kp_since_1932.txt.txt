@@ -1,0 +1,21 @@
+HTTP/1.1 301 Moved Permanently
+Date: Sat, 19 Dec 2026 21:47:02 GMT
+Server: Apache/2.4.72 (Debian)
+Location: https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt
+Content-Length: 391
+Content-Type: text/html; charset=iso-8859-1
+
+HTTP/1.1 200 OK
+Date: Sat, 19 Dec 2026 21:47:03 GMT
+Server: Apache/2.4.72 (Debian)
+Last-Modified: Fri, 18 Dec 2026 23:45:34 GMT
+Accept-Ranges: bytes
+Content-Length: 5518666
+Cache-Control: max-age=2592000
+Expires: Mon, 18 Jan 2027 21:47:03 GMT
+Vary: Accept-Encoding
+X-UA-Compatible: IE=edge
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'self'; script-src 'none'; style-src 'none'; object-src 'none'; sandbox;
+Content-Type: text/plain; charset=utf-8
+

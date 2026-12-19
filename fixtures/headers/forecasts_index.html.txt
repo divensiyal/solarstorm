@@ -1,0 +1,10 @@
+220 FTP Server ready.
+331 Anonymous login ok, send your complete email address as your password
+230 Anonymous access granted, restrictions apply
+257 "/" is the current directory
+250 CWD command successful
+250 CWD command successful
+229 Entering Extended Passive Mode (|||50936|)
+200 Type set to A
+150 Opening ASCII mode data connection for file list
+226 Transfer complete
