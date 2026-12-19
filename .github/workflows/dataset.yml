@@ -1,0 +1,40 @@
+name: build-dataset
+# Downloads 30 years of NASA OMNI + NOAA archives and publishes tidy Parquet files
+# to the `dataset` branch. Runs monthly (archives only grow) or on demand.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 2 * *"
+  push:
+    branches: [main]
+    paths: ['training/build_dataset.py', 'src/solarstorm/sources/**', '.github/workflows/dataset.yml']
+permissions:
+  contents: write
+concurrency: { group: dataset, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -e .
+      - uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: raw-${{ github.run_id }}
+          restore-keys: raw-
+      - run: python training/build_dataset.py --out data/processed --raw data/raw
+      - name: Publish to the dataset branch
+        run: |
+          git config user.name "solarstorm-bot"
+          git config user.email "solarstorm-bot@users.noreply.github.com"
+          mv data/processed /tmp/processed
+          git checkout --orphan dataset
+          git rm -rf --quiet . && git clean -fdq -e data/raw
+          mkdir -p processed && mv /tmp/processed/* processed/
+          ls -la processed
+          git add processed
+          git commit -qm "dataset $(date -u +%FT%TZ)"
+          git push -f origin dataset
