@@ -6,12 +6,12 @@ OUT=fixtures
 mkdir -p "$OUT/raw" "$OUT/headers"
 fetch() {  # name url [maxbytes]
   local name="$1" url="$2" max="${3:-0}"
-  curl -sSL --max-time 120 -D "$OUT/headers/$name.txt" -o "$OUT/raw/$name" "$url" \
+  curl -sSL --connect-timeout 10 --max-time 40 -w "%{http_code} %{time_total}s %{size_download}B " -D "$OUT/headers/$name.txt" -o "$OUT/raw/$name" "$url" \
     -H 'Origin: https://divensiyal.github.io' || echo "FAILED $url" >> "$OUT/failures.txt"
   if [ "$max" != "0" ] && [ -f "$OUT/raw/$name" ]; then
     head -c "$max" "$OUT/raw/$name" > "$OUT/raw/$name.tmp" && mv "$OUT/raw/$name.tmp" "$OUT/raw/$name"
   fi
-  echo "$(wc -c < "$OUT/raw/$name" 2>/dev/null || echo 0) $url" >> "$OUT/index.txt"
+  echo " <- $name"; echo "$(wc -c < "$OUT/raw/$name" 2>/dev/null || echo 0) $url" >> "$OUT/index.txt"
 }
 S=https://services.swpc.noaa.gov
 fetch swpc_json_index.html            "$S/json/"
@@ -56,7 +56,7 @@ fetch discussion.txt                  "$S/text/discussion.txt"
 fetch sgarf.txt                       "$S/text/sgarf.txt"
 fetch srs.txt                         "$S/text/srs.txt"
 fetch solar-geophysical-event-reports.txt "$S/text/solar-geophysical-event-reports.txt"
-F=https://ftp.swpc.noaa.gov/pub
+F=ftp://ftp.swpc.noaa.gov/pub
 fetch warehouse_index.html            "$F/warehouse/"
 fetch warehouse_2024_index.html       "$F/warehouse/2024/"
 fetch warehouse_1997_index.html       "$F/warehouse/1997/"
@@ -72,4 +72,9 @@ fetch ncei_daily_reports.html         "https://www.ngdc.noaa.gov/stp/space-weath
 fetch gfz_kp_since_1932.txt           "https://kp.gfz-potsdam.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt" 8000
 fetch sdo_latest_0193.head            "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0193.jpg" 200
 fetch suvi_195_latest.head            "$S/images/animations/suvi/primary/195/latest.png" 200
+
+fetch warehouse_2024_rsga_probe.txt   "$F/warehouse/2024/2024_RSGA.tar.gz" 100
+fetch ncei_srs_index.html             "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_region_summaries/"
+fetch ncei_rsga_index.html            "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/reports_of_solar_geophysical_activity/"
+fetch ncei_events_index.html          "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/"
 echo done
