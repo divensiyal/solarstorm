@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/capture_samples.sh', '.github/workflows/capture-samples.yml']
+    paths: ['scripts/capture_*.sh', '.github/workflows/capture-samples.yml']
 permissions:
   contents: write
 jobs:
@@ -12,6 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash scripts/capture_samples.sh
+      - run: bash scripts/capture_archive_samples.sh
       - name: Commit samples to the samples branch
         run: |
           git config user.name "solarstorm-bot"
