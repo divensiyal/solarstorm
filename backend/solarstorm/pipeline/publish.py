@@ -21,10 +21,10 @@ from .risk import aurora_outlook, impact_levels
 
 
 def _f(x):
-    """JSON-safe float."""
+    """JSON-safe float with 6 significant digits (X-ray fluxes are ~1e-7, so no fixed decimals)."""
     try:
         x = float(x)
-        return None if math.isnan(x) or math.isinf(x) else round(x, 6)
+        return None if math.isnan(x) or math.isinf(x) else float(f"{x:.6g}")
     except (TypeError, ValueError):
         return None
 
@@ -197,15 +197,14 @@ def conditions(issue, snap, storm_fc: StormForecast, store) -> dict:
         "impacts": impact_levels(kp_now, kp24_med, s_now, r_now, p24),
         "aurora": {**aurora_outlook(kp_now, kp24_med), **aur}, "regions": reg_list,
         "satellite_exposure": snap.get("exposure"),
-        "images": {
-            "sdo_aia_193": "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0193.jpg",
-            "sdo_aia_171": "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0171.jpg",
-            "sdo_aia_304": "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0304.jpg",
-            "sdo_hmi_continuum": "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIF.jpg",
-            "sdo_hmi_magnetogram": "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIB.jpg",
-            "goes_suvi_195": f"{settings.swpc_base}/images/animations/suvi/primary/195/latest.png",
-            "goes_suvi_304": f"{settings.swpc_base}/images/animations/suvi/primary/304/latest.png",
-            "soho_lasco_c3": "https://soho.nascom.nasa.gov/data/realtime/c3/1024/latest.jpg",
+        "images": {  # all served by NOAA SWPC (CORS-friendly, reliable); SDO's own server often times out
+            "suvi_195": f"{settings.swpc_base}/images/animations/suvi/primary/195/latest.png",
+            "suvi_171": f"{settings.swpc_base}/images/animations/suvi/primary/171/latest.png",
+            "suvi_304": f"{settings.swpc_base}/images/animations/suvi/primary/304/latest.png",
+            "suvi_094": f"{settings.swpc_base}/images/animations/suvi/primary/094/latest.png",
+            "hmi_sunspots": f"{settings.swpc_base}/images/animations/sdo-hmii/latest.jpg",
+            "ccor2": f"{settings.swpc_base}/images/animations/ccor2/latest.jpg",
+            "lasco_c3": f"{settings.swpc_base}/images/animations/lasco-c3/latest.jpg",
             "aurora_north": f"{settings.swpc_base}/images/aurora-forecast-northern-hemisphere.jpg",
             "aurora_south": f"{settings.swpc_base}/images/aurora-forecast-southern-hemisphere.jpg",
         },

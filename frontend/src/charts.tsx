@@ -71,9 +71,17 @@ export function TimeChart({ series, height = 220, yDomain, log, yTicks, yFormat 
   const X = (t: number) => m.l + ((t - t0) / Math.max(1, t1 - t0)) * iw;
   const Y = (y: number) => m.t + ih - ((tf(Math.max(y, log ? 1e-12 : -Infinity)) - tf(y0)) / (tf(y1) - tf(y0))) * ih;
   const clampY = (y: number) => Math.max(m.t, Math.min(m.t + ih, Y(y)));
+  if (!yDomain && !log) {  // round the domain out to "nice" steps (1, 2, 2.5, 5 x 10^k)
+    const raw = (y1 - y0) / 4, mag = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= raw) ?? raw;
+    y0 = Math.floor(y0 / step) * step; y1 = Math.ceil(y1 / step) * step;
+  }
   const ticksY = yTicks ?? (() => {
-    const n = 4, step = (y1 - y0) / n;
-    return Array.from({ length: n + 1 }, (_, i) => +(y0 + i * step).toFixed(2));
+    const raw = (y1 - y0) / 4, mag = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= raw - 1e-12) ?? raw;
+    const out: number[] = [];
+    for (let v = Math.ceil(y0 / step) * step; v <= y1 + 1e-9; v += step) out.push(+v.toFixed(6));
+    return out;
   })();
   const { major, minor } = timeTicks(t0, t1);
 

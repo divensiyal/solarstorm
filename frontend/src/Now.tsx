@@ -61,7 +61,7 @@ export default function Now() {
   const v = verdict(storm);
   return (
     <div className="wrap">
-      <Hero storm={storm} v={v} img={cond.images.sdo_aia_193} fallback={cond.images.goes_suvi_195} />
+      <Hero storm={storm} v={v} img={cond.images.suvi_195} />
       <KpBlock cond={cond} drag={drag} />
       <WindBlock cond={cond} live={live} />
       <SunBlock cond={cond} flare={flare} />
@@ -72,8 +72,7 @@ export default function Now() {
   );
 }
 
-function Hero({ storm, v, img, fallback }: { storm: StormForecast; v: { head: string; sub: string }; img: string; fallback: string }) {
-  const [src, setSrc] = useState(img);
+function Hero({ storm, v, img }: { storm: StormForecast; v: { head: string; sub: string }; img: string }) {
   return (
     <section className="hero">
       <div>
@@ -94,8 +93,8 @@ function Hero({ storm, v, img, fallback }: { storm: StormForecast; v: { head: st
         </p>
       </div>
       <div className="eyepiece-box">
-        <div className="eyepiece"><img src={src} alt="Latest image of the Sun in extreme ultraviolet (193 Å)" onError={() => setSrc(fallback)} /></div>
-        <div className="eyepiece-cap">The Sun now in 193 Å extreme ultraviolet (NASA SDO). Dark patches are coronal holes; bright knots are active regions.</div>
+        <div className="eyepiece"><img src={img} alt="Latest image of the Sun in extreme ultraviolet (195 Å)" /></div>
+        <div className="eyepiece-cap">The Sun now in 195 Å extreme ultraviolet (NOAA GOES SUVI). Dark patches are coronal holes, sources of fast wind; bright knots are active regions.</div>
       </div>
     </section>
   );
@@ -170,17 +169,17 @@ function WindBlock({ cond, live }: { cond: Conditions; live: { speed?: number; b
 }
 
 const IMG_TABS: [string, string, string][] = [
-  ["sdo_aia_193", "AIA 193 Å", "Corona at ~1.2 million °C: coronal holes (dark) feed fast solar wind."],
-  ["sdo_aia_171", "AIA 171 Å", "Quiet corona and magnetic loops arching over active regions."],
-  ["sdo_aia_304", "AIA 304 Å", "Chromosphere and prominences — filaments can erupt as CMEs."],
-  ["sdo_hmi_continuum", "Sunspots", "Visible-light photosphere: sunspots are the flare factories."],
-  ["sdo_hmi_magnetogram", "Magnetogram", "Magnetic polarity (black/white). Tangled mixed polarity = flare risk."],
-  ["soho_lasco_c3", "Coronagraph", "SOHO LASCO C3 blocks the disk to show CMEs flying out."],
-  ["goes_suvi_195", "GOES SUVI", "NOAA's own operational EUV imager on GOES."],
+  ["hmi_sunspots", "Sunspots", "Visible-light photosphere from NASA SDO/HMI: sunspots are the flare factories."],
+  ["suvi_195", "195 Å", "Corona at ~1.5 million °C (GOES SUVI): coronal holes (dark) feed fast solar wind."],
+  ["suvi_171", "171 Å", "Quiet corona and magnetic loops arching over active regions."],
+  ["suvi_304", "304 Å", "Chromosphere and prominences — filaments can erupt as CMEs."],
+  ["suvi_094", "94 Å", "Very hot (~6 million °C) plasma: flaring regions light up here first."],
+  ["ccor2", "SOLAR-1 coronagraph", "CCOR-2 on NOAA's SOLAR-1 at L1 blocks the disk to show CMEs leaving the Sun."],
+  ["lasco_c3", "SOHO coronagraph", "SOHO LASCO C3, the classic CME watcher, out to 30 solar radii."],
 ];
 
 function SunBlock({ cond, flare }: { cond: Conditions; flare?: FlareForecast }) {
-  const [tab, setTab] = useState(IMG_TABS[3][0]);
+  const [tab, setTab] = useState(IMG_TABS[0][0]);
   const xs = cond.xray.series;
   const classes = [{ y: 1e-8, label: "A" }, { y: 1e-7, label: "B" }, { y: 1e-6, label: "C" }, { y: 1e-5, label: "M" }, { y: 1e-4, label: "X" }];
   return (
