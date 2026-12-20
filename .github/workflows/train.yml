@@ -50,12 +50,14 @@ jobs:
       - name: Train gradient-boosted models (storm + flare)
         run: python training/train_gbt.py --data data/processed --register --promote ${{ inputs.promote || 'auto' }}
       - name: Train deep models on Modal GPU
+        continue-on-error: true
         if: ${{ (inputs.deep || github.event_name == 'schedule') && env.MODAL_TOKEN_ID != '' }}
         run: |
           pip install modal
           modal run training/modal_app.py --arch "lstm transformer" --epochs 30
           python training/register_deep.py
       - name: Train deep models on CPU (no Modal token)
+        continue-on-error: true
         if: ${{ (inputs.deep || github.event_name == 'schedule') && env.MODAL_TOKEN_ID == '' }}
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu onnx onnxruntime
