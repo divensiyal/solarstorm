@@ -255,6 +255,14 @@ function ImpactBlock({ cond }: { cond: Conditions }) {
           <p>Risk for the next 24 hours, from the forecast and NOAA's scales. NOAA now: G{sc.current?.G ?? 0} storms · S{sc.current?.S ?? 0} radiation · R{sc.current?.R ?? 0} radio blackout.</p>
         </div>
       </div>
+      {cond.satellite_exposure && (
+        <p style={{ margin: "0 0 14px" }}>
+          <b>{cond.satellite_exposure.below_600km_working.toLocaleString()}</b> working satellites
+          ({cond.satellite_exposure.below_600km_starlink.toLocaleString()} of them Starlink) fly below 600 km, where storm-driven drag bites hardest —
+          out of {cond.satellite_exposure.on_orbit.toLocaleString()} tracked objects in orbit. Counts from the CelesTrak catalog, using{" "}
+          <a href="https://github.com/divensiyal/overhead">Overhead</a>'s catalog code.
+        </p>
+      )}
       <div className="impacts">
         {rows.map(([name, key]) => {
           const it = cond.impacts[key];

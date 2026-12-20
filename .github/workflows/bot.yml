@@ -28,7 +28,7 @@ jobs:
         run: |
           pip install -e ".[bot]" -q
           mkdir -p botstate
-          if git fetch --depth 1 origin botstate 2>/dev/null; then git show origin/botstate:state.enc > botstate/state.enc || true; fi
+          if git fetch --depth 1 origin botstate:refs/remotes/origin/botstate 2>/dev/null; then git show origin/botstate:state.enc > botstate/state.enc || true; fi
           python -m solarstorm.alerts.telegram_bot --state botstate/state.enc
           cd botstate && git init -q -b botstate && git add state.enc
           git -c user.name=solarstorm-bot -c user.email=solarstorm-bot@users.noreply.github.com commit -qm "bot state"

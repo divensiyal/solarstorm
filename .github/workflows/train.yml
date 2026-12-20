@@ -41,11 +41,11 @@ jobs:
       - run: pip install -e ".[train]"
       - name: Get dataset
         run: |
-          git fetch --depth 1 origin dataset && mkdir -p data && git archive origin/dataset processed | tar -x -C data
+          git fetch --depth 1 origin dataset:refs/remotes/origin/dataset && mkdir -p data && git archive origin/dataset processed | tar -x -C data
           ls -la data/processed
       - name: Restore MLflow history
         run: |
-          if git fetch --depth 1 origin mlflow 2>/dev/null; then git show origin/mlflow:mlruns.db > mlruns.db || rm -f mlruns.db; fi
+          if git fetch --depth 1 origin mlflow:refs/remotes/origin/mlflow 2>/dev/null; then git show origin/mlflow:mlruns.db > mlruns.db || rm -f mlruns.db; fi
           [ -z "$MLFLOW_TRACKING_URI" ] && echo "MLFLOW_TRACKING_URI=sqlite:///$PWD/mlruns.db" >> $GITHUB_ENV || true
       - name: Train gradient-boosted models (storm + flare)
         run: python training/train_gbt.py --data data/processed --register --promote ${{ inputs.promote || 'auto' }}

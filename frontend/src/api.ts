@@ -38,6 +38,8 @@ export type Conditions = {
     places: { place: string; lat: number; lon: number; geomag_lat: number; kp_needed: number | null;
       possible_now: boolean; possible_24h: boolean }[];
     observation_time?: string; forecast_time?: string; north_points?: [number, number, number][] };
+  satellite_exposure: { updated: string; on_orbit: number; below_600km_total: number; below_600km_working: number;
+    below_600km_starlink: number; bands: { perigee_km: [number, number]; total: number; working: number; starlink: number; debris: number }[] } | null;
   regions: { region: number; location: string; area: number; mcintosh: string; n_spots: number; mag: string }[];
   images: Record<string, string>;
 };
