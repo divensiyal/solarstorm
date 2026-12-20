@@ -241,7 +241,11 @@ def main():
                                     "deep_version": version})
             ens_valid = np.mean([report["archs"][best_arch]["horizons"][str(h)]["ensemble_test"]["bss_climatology"]
                                  for h in HORIZONS_H])
-            ens.meta["headline"] = {**base.meta.get("headline", {}), "ensemble_test_bss_mean": float(ens_valid)}
+            hz = report["archs"][best_arch]["horizons"]
+            ens.meta["headline"] = {**{f"bss_{h}h": float(hz[str(h)]["ensemble_test"]["bss_climatology"]) for h in HORIZONS_H},
+                                    **{f"roc_{h}h": float(hz[str(h)]["ensemble_test"]["roc_auc"]) for h in HORIZONS_H},
+                                    "valid_bss_24h": base.meta.get("headline", {}).get("valid_bss_24h"),
+                                    "ensemble_test_bss_mean": float(ens_valid)}
             save_bundle(ens, Path(a.out) / "storm" / ens_version)
             print(f"ensemble bundle {ens_version} (deep weight {w:.2f}, 24h weight {w24})")
             if a.register:

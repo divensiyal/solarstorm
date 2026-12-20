@@ -85,7 +85,7 @@ function LiveSection({ live }: { live: Score["live"] }) {
     <section className="block">
       <div className="block-head"><div>
         <h2>Live record</h2>
-        <p>{live.n_verified ? `${live.n_verified.toLocaleString()} forecasts verified so far${live.period ? `, issued ${yr(live.period[0])} to ${yr(live.period[1])}` : ""}.`
+        <p>{live.n_verified ? `${live.n_verified.toLocaleString()} forecast${live.n_verified === 1 ? "" : "s"} verified so far${live.period ? `, issued ${yr(live.period[0])} to ${yr(live.period[1])}` : ""}.`
           : "Forecasts are verified as soon as NOAA publishes Kp for their whole window — the first 3-hour forecasts verify a few hours after launch, 24-hour ones a day later."}</p>
       </div></div>
       {hs.length > 0 && (
