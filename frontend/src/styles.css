@@ -68,7 +68,7 @@ nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink);
 .horizons .p { font-family: var(--cond); font-size: clamp(2rem, 4vw, 3rem); font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .horizons .meta { font-size: 0.82rem; color: var(--ink-2); }
 .eyepiece { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; background: #000; overflow: hidden; box-shadow: 0 0 0 10px var(--surface), 0 0 0 11px var(--rule); }
-.eyepiece img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.eyepiece img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.22); }
 .eyepiece-cap { text-align: center; font-size: 0.82rem; color: var(--ink-2); margin-top: 18px; }
 
 /* sections */
