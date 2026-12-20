@@ -50,7 +50,7 @@ export default function App() {
           </div>
           <div>
             Data: NOAA SWPC (SOLAR-1 solar wind, GOES X-rays and protons, Kp), NASA OMNIWeb (1995–today, training),
-            NASA SDO and ESA/NASA SOHO images, CelesTrak via <a href="https://github.com/divensiyal/overhead">Overhead</a>.
+            Sun images from NOAA GOES (SUVI, CCOR-2), NASA SDO and ESA/NASA SOHO via SWPC, CelesTrak via <a href="https://github.com/divensiyal/overhead">Overhead</a>.
           </div>
           <div>
             Pipeline {health?.status ?? "—"} · store {health?.store ?? "—"} · storm model {health?.models.storm ?? "—"} · flare model {health?.models.flare ?? "—"}<br />

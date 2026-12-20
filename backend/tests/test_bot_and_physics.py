@@ -65,3 +65,33 @@ def test_metrics():
     assert c.hits == 1 and np.isclose(c.tss, 0.5 - 1 / 3)
     r = binary_report([0, 0, 1, 1], [0.1, 0.2, 0.8, 0.9], threshold=0.5)
     assert r["roc_auc"] == 1.0 and r["tss"] == 1.0 and r["bss_climatology"] > 0.8
+
+
+def test_bundle_keeps_probabilities_and_kp_ranges_consistent_across_horizons():
+    import numpy as np
+    import pandas as pd
+
+    from solarstorm.models.bundle import StormBundle
+
+    class Const:
+        def __init__(self, v):
+            self.v = v
+
+        def predict_proba(self, X):
+            return np.full(len(X), self.v)
+
+        def predict(self, X):
+            return np.full(len(X), self.v)
+
+    probs = {3: 0.2, 6: 0.1, 12: 0.3, 24: 0.25}
+    kp = {3: (1.0, 2.0, 3.0), 6: (0.5, 1.5, 4.0), 12: (2.0, 1.0, 2.5), 24: (0.1, 0.2, 0.3)}
+    b = StormBundle(version="t", features=["x"], classifiers={h: Const(p) for h, p in probs.items()},
+                    quantiles={h: {0.1: Const(a), 0.5: Const(m), 0.9: Const(c)} for h, (a, m, c) in kp.items()})
+    out = b.predict(pd.DataFrame({"x": [0.0]})).iloc[0]
+    p = [out[f"p_storm_{h}h"] for h in (3, 6, 12, 24)]
+    assert p == sorted(p)
+    for q in ("10", "50", "90"):
+        series = [out[f"kp_q{q}_{h}h"] for h in (3, 6, 12, 24)]
+        assert series == sorted(series)
+    for h in (3, 6, 12, 24):
+        assert out[f"kp_q10_{h}h"] <= out[f"kp_q50_{h}h"] <= out[f"kp_q90_{h}h"]

@@ -56,6 +56,14 @@ class StormBundle:
             cols = [f"kp_q{int(a * 100):02d}_{h}h" for a in QUANTILES if f"kp_q{int(a * 100):02d}_{h}h" in out]
             if len(cols) == 3:
                 out[cols] = np.sort(out[cols].to_numpy(), axis=1)
+        for a in QUANTILES:  # max Kp over 24 h can't be below max Kp over 12 h (nested windows)
+            prev_q = None
+            for h in sorted(self.quantiles):
+                col = f"kp_q{int(a * 100):02d}_{h}h"
+                if col in out:
+                    if prev_q is not None:
+                        out[col] = np.maximum(out[col].to_numpy(), prev_q)
+                    prev_q = out[col].to_numpy()
         return out
 
 
