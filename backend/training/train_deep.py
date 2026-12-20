@@ -239,13 +239,13 @@ def main():
                               quantiles=base.quantiles, deep=deep, deep_weight=w,
                               meta={**base.meta, "kind": "ensemble", "deep_arch": best_arch, "deep_weight": w,
                                     "deep_version": version})
-            ens_valid = np.mean([report["archs"][best_arch]["horizons"][str(h)]["ensemble_test"]["bss_climatology"]
+            ens_test_mean = np.mean([report["archs"][best_arch]["horizons"][str(h)]["ensemble_test"]["bss_climatology"]
                                  for h in HORIZONS_H])
             hz = report["archs"][best_arch]["horizons"]
             ens.meta["headline"] = {**{f"bss_{h}h": float(hz[str(h)]["ensemble_test"]["bss_climatology"]) for h in HORIZONS_H},
                                     **{f"roc_{h}h": float(hz[str(h)]["ensemble_test"]["roc_auc"]) for h in HORIZONS_H},
                                     "valid_bss_24h": base.meta.get("headline", {}).get("valid_bss_24h"),
-                                    "ensemble_test_bss_mean": float(ens_valid)}
+                                    "ensemble_test_bss_mean": float(ens_test_mean)}
             save_bundle(ens, Path(a.out) / "storm" / ens_version)
             print(f"ensemble bundle {ens_version} (deep weight {w:.2f}, 24h weight {w24})")
             if a.register:
