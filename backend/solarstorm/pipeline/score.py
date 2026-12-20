@@ -15,7 +15,20 @@ from ..models.evaluate import binary_report, brier, contingency
 from ..targets import kp_to_hourly
 from .store import Store
 
-CLIMATOLOGY_24H = 0.075  # long-run fraction of 24h windows containing a storm (1995-2014 training data)
+# long-run fraction of windows containing a storm (1995-2026), used when no report is available
+CLIMATOLOGY = {3: 0.0365, 6: 0.0485, 12: 0.0691, 24: 0.1043}
+
+
+def _climatology(h: int) -> float:
+    """Training-period storm rate from the evaluation report, else the long-run rate."""
+    import json
+
+    from ..config import ROOT
+    p = ROOT / "reports" / "storm_latest.json"
+    try:
+        return float(json.loads(p.read_text())["horizons"][str(h)]["climatology_rate_train"])
+    except Exception:  # noqa: BLE001
+        return CLIMATOLOGY.get(h, 0.1)
 
 
 def _kp(store: Store) -> pd.Series:
@@ -80,7 +93,7 @@ def live_scorecard(store: Store) -> dict:
                     else:
                         r["kp_mae"] = float(np.nanmean(np.abs(pers_kp - kp_end)))
                     row[name] = r
-                ref = np.full(len(y), CLIMATOLOGY_24H if h == 24 else CLIMATOLOGY_24H * h / 24)
+                ref = np.full(len(y), _climatology(h))
                 row["solarstorm"]["bss_climatology"] = float(1 - row["solarstorm"]["brier"] / max(brier(y, ref), 1e-9))
             out["storm"][str(h)] = row
         # recent timeline for charts: our 24h probability vs what happened

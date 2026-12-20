@@ -92,7 +92,7 @@ def build_torch_model(arch: str, n_seq: int, n_static: int, n_h: int):
             self.pos = nn.Parameter(torch.zeros(1, SEQ_LEN, d))
             layer = nn.TransformerEncoderLayer(d, nhead=4, dim_feedforward=128, dropout=0.1, batch_first=True,
                                                activation="gelu")
-            self.enc = nn.TransformerEncoder(layer, num_layers=2)
+            self.enc = nn.TransformerEncoder(layer, num_layers=2, enable_nested_tensor=False)
             self.head = Head(2 * d)
 
         def forward(self, x, s):
@@ -149,6 +149,8 @@ class DeepStormONNX:
 def export_onnx(model, n_seq: int, n_static: int) -> bytes:
     import torch
     model.eval()
+    if hasattr(torch.backends, "mha"):  # the fused attention fast path isn't exportable
+        torch.backends.mha.set_fastpath_enabled(False)
     buf = io.BytesIO()
     torch.onnx.export(model, (torch.zeros(1, SEQ_LEN, n_seq), torch.zeros(1, n_static)), buf,
                       input_names=["seq", "static"], output_names=["logits", "kp"],
