@@ -3,7 +3,7 @@ name: telegram-bot
 # TELEGRAM_BOT_TOKEN secret exists. Encrypted state lives on the botstate branch.
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/30 * * * *"  # backup only; the scheduler workflow dispatches it every 10 min
   workflow_dispatch:
 permissions:
   contents: write

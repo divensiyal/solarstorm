@@ -26,8 +26,8 @@ def _daily(store: Store, since: pd.Timestamp) -> pd.DataFrame:
 
 
 def predict_storm(store: Store, issue: pd.Timestamp, bundle) -> dict:
-    sw = store.series_frame("sw_hourly", since=issue - pd.Timedelta(days=4))
-    kp = store.series_frame("kp", since=issue - pd.Timedelta(days=10))
+    sw = store.series_frame("sw_hourly", since=issue - pd.Timedelta(days=30))
+    kp = store.series_frame("kp", since=issue - pd.Timedelta(days=30))
     kp3h = kp["kp"] if not kp.empty else pd.Series(dtype=float)
     daily = _daily(store, issue - pd.Timedelta(days=120))
     if sw.empty:

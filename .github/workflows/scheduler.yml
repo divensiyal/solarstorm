@@ -1,0 +1,50 @@
+name: scheduler
+# GitHub's built-in cron is best-effort and can run hours late (Overhead's daily job
+# started 6 h after its slot), which is not good enough for an hourly forecast. This
+# lightweight job keeps the beat instead: it dispatches the hourly pipeline at minute 7
+# and the Telegram bot every 10 minutes, then hands over to a fresh copy of itself
+# before GitHub's 6-hour job limit. The cron below only restarts the chain if it stops.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */3 * * *"
+permissions:
+  actions: write
+  contents: read
+jobs:
+  beat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      HAS_BOT: ${{ secrets.TELEGRAM_BOT_TOKEN != '' }}
+    steps:
+      - name: Make sure only one heartbeat runs
+        id: single
+        run: |
+          sleep 60   # let a heartbeat that just handed over finish
+          n=$(gh run list -R "$REPO" --workflow scheduler.yml --status in_progress --json databaseId -q 'length')
+          if [ "$n" -gt 1 ]; then echo "another heartbeat is already running"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Beat for about 5.5 hours
+        if: steps.single.outputs.skip != '1'
+        run: |
+          end=$(( $(date +%s) + 330 * 60 ))
+          last_hour=""; last_bot=0
+          while [ "$(date +%s)" -lt "$end" ]; do
+            now=$(date +%s); minute=$((10#$(date -u +%M))); hour=$(date -u +%Y%m%d%H)
+            if [ "$minute" -ge 7 ] && [ "$last_hour" != "$hour" ]; then
+              since=$(date -u -d '-30 min' +%Y-%m-%dT%H:%M:%SZ)
+              recent=$(gh run list -R "$REPO" --workflow hourly.yml --created ">=$since" --json databaseId -q 'length' || echo 0)
+              if [ "$recent" = "0" ]; then gh workflow run hourly.yml -R "$REPO" --ref main && echo "$(date -u +%T) hourly pipeline dispatched"; fi
+              last_hour=$hour
+            fi
+            if [ "$HAS_BOT" = "true" ] && [ $((now - last_bot)) -ge 600 ]; then
+              gh workflow run bot.yml -R "$REPO" --ref main || true
+              last_bot=$now
+            fi
+            sleep 30
+          done
+      - name: Hand over to a fresh heartbeat
+        if: always() && steps.single.outputs.skip != '1'
+        run: gh workflow run scheduler.yml -R "$REPO" --ref main

@@ -37,7 +37,7 @@ jobs:
             git show origin/data:solarstorm.sqlite > data/store/solarstorm.sqlite || rm -f data/store/solarstorm.sqlite
             cp data/store/solarstorm.sqlite data/store/snapshot.sqlite 2>/dev/null || true
           fi
-          if [ ! -s data/store/solarstorm.sqlite ] && git fetch --depth 1 origin dataset:refs/remotes/origin/dataset 2>/dev/null; then
+          if git fetch --depth 1 origin dataset:refs/remotes/origin/dataset 2>/dev/null; then
             mkdir -p seed && git -C .. archive origin/dataset processed | tar -x -C seed && echo "SEED=--seed seed/processed" >> $GITHUB_ENV
           fi
       - name: Download production models (GitHub Releases)

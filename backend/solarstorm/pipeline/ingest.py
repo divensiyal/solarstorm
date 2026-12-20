@@ -193,13 +193,30 @@ def ingest(store: Store, raw: dict, now: pd.Timestamp, issue: pd.Timestamp) -> t
 
 
 def seed_from_dataset(store: Store, processed_dir) -> None:
-    """First run only: backfill flare/daily/SRS history the live feeds don't reach back to."""
+    """Backfill history the live feeds don't reach back to (each table only when it's short).
+
+    NOAA's live solar-wind file covers one day, but features look back up to 27 days
+    (solar-rotation recurrence), so the store starts with NASA OMNI's recent months.
+    """
     from pathlib import Path
     d = Path(processed_dir)
-    have = store.read("SELECT COUNT(*) AS n FROM daily")["n"].iloc[0]
+    cutoff = pd.Timestamp.now("UTC") - pd.Timedelta(days=150)
+    if (d / "omni.parquet").exists():  # fill hours the live record doesn't have (OMNI lags ~3 weeks)
+        om = pd.read_parquet(d / "omni.parquet")
+        om = om[om.index >= cutoff].dropna(subset=["bz", "v"], how="all")
+        have_t = set(store.read("SELECT time FROM sw_hourly WHERE time >= ?",
+                                (cutoff.strftime("%Y-%m-%dT%H:%M:%SZ"),))["time"])
+        om = om[~om.index.strftime("%Y-%m-%dT%H:%M:%SZ").isin(have_t)]
+        if len(om):
+            sw = om[["bx", "by", "bz", "bt", "v", "n", "temp"]].copy()
+            sw.index.name = "time"
+            sw = sw.reset_index()
+            sw["source"], sw["n_minutes"] = "OMNI", 60
+            store.upsert("sw_hourly", sw)
+            print(f"backfilled {len(sw)} hours of OMNI solar wind")
+    have = store.count("daily")
     if have > 60 or not (d / "daily.parquet").exists():
         return
-    cutoff = pd.Timestamp.now('UTC') - pd.Timedelta(days=150)
     daily = pd.read_parquet(d / "daily.parquet")
     daily = daily[daily.index >= cutoff].reset_index().rename(columns={"index": "date"})
     daily["xray_bkg"] = np.nan

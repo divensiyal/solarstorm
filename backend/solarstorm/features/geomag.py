@@ -93,6 +93,37 @@ def kp_features(kp3h: pd.Series, issue_times: pd.DatetimeIndex) -> pd.DataFrame:
     return out
 
 
+ROTATION = pd.Timedelta(days=27)  # synodic solar rotation seen from Earth
+
+
+def recurrence_features(swf: pd.DataFrame, kp3h: pd.Series, issue_times: pd.DatetimeIndex) -> pd.DataFrame:
+    """What happened one solar rotation (27 days) ago in the window we are forecasting.
+
+    Coronal holes live for months, so the fast wind they emit sweeps past Earth again every
+    ~27 days. The max Kp and peak wind speed over (t-27d, t-27d+24h] is the classic
+    "recurrence forecast" and the only way an L1-only model can see a high-speed stream
+    coming a day ahead. All of it ended 26 days before t, so nothing leaks.
+    """
+    from ..targets import kp_to_hourly
+    out = pd.DataFrame(index=issue_times)
+    back = issue_times - ROTATION
+    kp3h = kp3h.dropna()
+    if len(kp3h):
+        kp_h = kp_to_hourly(kp3h)
+        fwd_max = kp_h[::-1].rolling(24, min_periods=12).max()[::-1]
+        fwd_mean = kp_h[::-1].rolling(24, min_periods=12).mean()[::-1]
+        out["kp_rec_max_24h"] = fwd_max.reindex(back).to_numpy()
+        out["kp_rec_mean_24h"] = fwd_mean.reindex(back).to_numpy()
+    else:
+        out["kp_rec_max_24h"] = out["kp_rec_mean_24h"] = np.nan
+    if "v" in swf and len(swf):
+        vmax = swf["v"][::-1].rolling(24, min_periods=12).max()[::-1]
+        out["v_rec_max_24h"] = vmax.reindex(back).to_numpy()
+    else:
+        out["v_rec_max_24h"] = np.nan
+    return out
+
+
 def daily_features(daily: pd.DataFrame, issue_times: pd.DatetimeIndex) -> pd.DataFrame:
     """Previous UT day's F10.7 and sunspot number (today's value isn't final yet)."""
     out = pd.DataFrame(index=issue_times)
@@ -127,7 +158,7 @@ def build_storm_features(sw: pd.DataFrame, kp3h: pd.Series, daily: pd.DataFrame,
         issue_times = swf.index + pd.Timedelta(hours=1)
     swf_at_issue = swf.reindex(issue_times - pd.Timedelta(hours=1))
     swf_at_issue.index = issue_times
-    feats = pd.concat([swf_at_issue, kp_features(kp3h, issue_times),
+    feats = pd.concat([swf_at_issue, kp_features(kp3h, issue_times), recurrence_features(swf, kp3h, issue_times),
                        daily_features(daily, issue_times), time_features(issue_times)], axis=1)
     feats.index.name = "issue_time"
     return feats

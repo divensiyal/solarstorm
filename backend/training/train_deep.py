@@ -214,7 +214,8 @@ def main():
     pcals = {h: Calibrator().fit(pp[~np.isnan(ycls[p_va, j]), j], ycls[p_va, j][~np.isnan(ycls[p_va, j])].astype(int))
              for j, h in enumerate(HORIZONS_H)}
     onnx = export_onnx(pmodel.cpu(), seq_n.shape[1], st_n.shape[1])
-    deep = DeepStormONNX(arch=best_arch, horizons=list(HORIZONS_H), onnx_bytes=onnx, norm=norm, calibrators=pcals)
+    deep = DeepStormONNX(arch=best_arch, horizons=list(HORIZONS_H), onnx_bytes=onnx, norm=norm, calibrators=pcals,
+                         static_cols=list(STATIC_COLS))
     out = Path(a.out) / "deep" / version
     out.mkdir(parents=True, exist_ok=True)
     import joblib

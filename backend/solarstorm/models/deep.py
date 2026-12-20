@@ -19,8 +19,11 @@ import pandas as pd
 SEQ_LEN = 48
 SEQ_COLS = ["bz", "by", "bt", "v", "n", "temp_log", "pdyn", "ey", "newell", "clock_sin", "clock_cos",
             "missing_6h", "kp_known"]
+LEGACY_STATIC_COLS = ["kp_last", "kp_prev", "kp_max_24h", "kp_mean_24h", "hours_since_storm", "f107_prev",
+                      "f107_81d", "ssn_prev", "doy_sin", "doy_cos", "ut_sin", "ut_cos"]
 STATIC_COLS = ["kp_last", "kp_prev", "kp_max_24h", "kp_mean_24h", "hours_since_storm", "f107_prev",
-               "f107_81d", "ssn_prev", "doy_sin", "doy_cos", "ut_sin", "ut_cos"]
+               "f107_81d", "ssn_prev", "doy_sin", "doy_cos", "ut_sin", "ut_cos",
+               "kp_rec_max_24h", "kp_rec_mean_24h", "v_rec_max_24h"]
 
 
 def sequence_frame(swf: pd.DataFrame, kp_known: pd.Series) -> pd.DataFrame:
@@ -110,6 +113,7 @@ class DeepStormONNX:
     onnx_bytes: bytes
     norm: Normalizer
     calibrators: dict = field(default_factory=dict)
+    static_cols: list = field(default_factory=lambda: list(LEGACY_STATIC_COLS))  # inputs it was trained on
     _sess: object = field(default=None, repr=False)
 
     def _session(self):
@@ -135,7 +139,8 @@ class DeepStormONNX:
         out = pd.DataFrame(index=feats.index)
         if ok.any():
             seq = windows(sf.to_numpy(dtype=float), pos[ok])
-            p = self.predict_arrays(seq, feats.loc[ok, STATIC_COLS].to_numpy(dtype=float))
+            cols = getattr(self, "static_cols", LEGACY_STATIC_COLS)
+            p = self.predict_arrays(seq, feats.loc[ok, cols].to_numpy(dtype=float))
             for i, h in enumerate(self.horizons):
                 out.loc[feats.index[ok], f"p_storm_{h}h"] = p[:, i]
         return out
