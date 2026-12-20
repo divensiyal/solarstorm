@@ -36,7 +36,19 @@ flowchart LR
 
 ## Results (held-out years 2019–2026)
 
-The scorecard page shows the full, current numbers: [Scorecard](https://divensiyal.github.io/solarstorm/#/scorecard). Highlights from the evaluation report in `backend/reports/storm_latest.json`: the storm model clearly beats persistence at every lead time and beats NOAA's deterministic 3-hourly Kp forecast on yes/no skill (TSS) and Kp error over 2022–2026, while NOAA's coronagraph-based CME tracking still gives it an edge for storms that arrive with little warning in the solar wind.
+Geomagnetic storms (Kp ≥ 5−). Brier skill and ROC-AUC are for the production ensemble (LightGBM + Transformer) on 2019–2026. The NOAA columns compare yes/no storm calls and Kp error against NOAA's archived 3-day Kp forecast over November 2022 – December 2026, scored the same way.
+
+| Lead time | Brier skill | ROC-AUC | TSS: Solarstorm / NOAA / persistence | Kp MAE: Solarstorm / NOAA |
+|---|---|---|---|---|
+| 3 h | 0.474 | 0.966 | 0.79 / 0.39 / 0.45 | 0.60 / 1.16 |
+| 6 h | 0.420 | 0.941 | 0.72 / 0.38 / 0.36 | 0.73 / 1.17 |
+| 12 h | 0.344 | 0.899 | 0.60 / 0.37 / 0.27 | 0.85 / 1.18 |
+| 24 h | 0.253 | 0.841 | 0.45 / 0.36 / 0.18 | 0.95 / 1.17 |
+
+Daily storm probability vs NOAA's geomagnetic forecast (1,209 days): Brier 0.086 vs 0.140, ROC-AUC 0.794 vs 0.768.
+Flares, next 24 h, vs NOAA's RSGA probabilities: M-class Brier 0.119 vs 0.127 (ROC-AUC 0.887 vs 0.870); X-class flares are too rare for either to beat climatology by much (Brier skill 0.026 vs 0.023).
+
+Caveats: NOAA issues its Kp forecast about twice a day, so at 3–6 h it is often hours old; the model cannot see CMEs before they reach L1, which is where NOAA's coronagraph-based forecasts keep an edge. The live, real-time verification is on the [Scorecard](https://divensiyal.github.io/solarstorm/#/scorecard); full reports are in `backend/reports/`.
 
 ## Repository layout
 
@@ -49,7 +61,7 @@ backend/
   Dockerfile, requirements.txt
 frontend/            React + Vite + TypeScript dashboard
 render.yaml, docker-compose.yml
-.github/workflows/   hourly.yml, train.yml, dataset.yml, bot.yml, ci.yml
+.github/workflows/   hourly.yml, scheduler.yml, train.yml, dataset.yml, bot.yml, ci.yml
 ```
 Data lives on branches: `dataset` (training Parquet), `data` (SQLite forecast store), `gh-pages` (site + API), `mlflow`, `botstate` (encrypted).
 
