@@ -41,7 +41,7 @@ jobs:
       - run: pip install -e ".[train]"
       - name: Get dataset
         run: |
-          git fetch --depth 1 origin dataset:refs/remotes/origin/dataset && mkdir -p data && git archive origin/dataset processed | tar -x -C data
+          git fetch --depth 1 origin dataset:refs/remotes/origin/dataset && mkdir -p data && git -C .. archive origin/dataset processed | tar -x -C data
           ls -la data/processed
       - name: Restore MLflow history
         run: |
