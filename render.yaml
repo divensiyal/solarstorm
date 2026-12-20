@@ -1,0 +1,18 @@
+# Render Blueprint (same setup as Overhead): the FastAPI service as a free Docker web service.
+# Render -> New -> Blueprint -> pick this repo. DATABASE_URL is optional: paste the same
+# Supabase session-pooler string Overhead uses (tables go in a separate `solarstorm` schema),
+# or leave it empty to serve from the SQLite snapshot on the `data` branch.
+services:
+  - type: web
+    name: solarstorm-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL
+        sync: false

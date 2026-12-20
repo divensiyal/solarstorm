@@ -1,0 +1,15 @@
+# Runtime dependencies for the API image and the hourly pipeline (pinned like Overhead's)
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==26.0.1
+scikit-learn==1.10.0
+lightgbm==4.7.0
+joblib==1.6.0
+onnxruntime==1.32.0
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+httpx==0.29.0
+pydantic-settings==2.16.4
+cryptography==51.0.1

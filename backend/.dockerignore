@@ -1,0 +1,10 @@
+data/
+site/
+seed/
+models/
+mlruns/
+mlruns.db
+tests/
+training/
+__pycache__/
+*.egg-info/

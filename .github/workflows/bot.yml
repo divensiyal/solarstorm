@@ -1,0 +1,35 @@
+name: telegram-bot
+# Answers bot commands and sends storm alerts. Every 10 minutes; idle until the
+# TELEGRAM_BOT_TOKEN secret exists. Encrypted state lives on the botstate branch.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: bot, cancel-in-progress: false }
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+    steps:
+      - name: Skip when no token is configured
+        if: env.TELEGRAM_BOT_TOKEN == ''
+        run: echo "TELEGRAM_BOT_TOKEN secret not set - bot idle."
+      - uses: actions/checkout@v4
+        if: env.TELEGRAM_BOT_TOKEN != ''
+      - uses: actions/setup-python@v5
+        if: env.TELEGRAM_BOT_TOKEN != ''
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: backend/pyproject.toml }
+      - if: env.TELEGRAM_BOT_TOKEN != ''
+        working-directory: backend
+        run: |
+          pip install -e ".[bot]" -q
+          mkdir -p botstate
+          if git fetch --depth 1 origin botstate 2>/dev/null; then git show origin/botstate:state.enc > botstate/state.enc || true; fi
+          python -m solarstorm.alerts.telegram_bot --state botstate/state.enc
+          cd botstate && git init -q -b botstate && git add state.enc
+          git -c user.name=solarstorm-bot -c user.email=solarstorm-bot@users.noreply.github.com commit -qm "bot state"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" botstate

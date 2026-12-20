@@ -1,0 +1,83 @@
+name: train
+# Retrains on the latest dataset, benchmarks against NOAA, versions the models as
+# GitHub Releases and promotes them champion/challenger-style in models/registry.json.
+# Deep models: GPU on Modal when MODAL_TOKEN_* secrets exist, else CPU here.
+on:
+  workflow_dispatch:
+    inputs:
+      deep:
+        description: "Also train LSTM/Transformer"
+        type: boolean
+        default: true
+      promote:
+        description: "auto = only if validation score >= champion"
+        type: choice
+        options: [auto, always, never]
+        default: auto
+  schedule:
+    - cron: "41 5 3 * *"   # monthly, after the dataset refresh
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: train, cancel-in-progress: false }
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+      MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
+      MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: backend/pyproject.toml }
+      - run: pip install -e ".[train]"
+      - name: Get dataset
+        run: |
+          git fetch --depth 1 origin dataset && mkdir -p data && git archive origin/dataset processed | tar -x -C data
+          ls -la data/processed
+      - name: Restore MLflow history
+        run: |
+          if git fetch --depth 1 origin mlflow 2>/dev/null; then git show origin/mlflow:mlruns.db > mlruns.db || rm -f mlruns.db; fi
+          [ -z "$MLFLOW_TRACKING_URI" ] && echo "MLFLOW_TRACKING_URI=sqlite:///$PWD/mlruns.db" >> $GITHUB_ENV || true
+      - name: Train gradient-boosted models (storm + flare)
+        run: python training/train_gbt.py --data data/processed --register --promote ${{ inputs.promote || 'auto' }}
+      - name: Train deep models on Modal GPU
+        if: ${{ (inputs.deep || github.event_name == 'schedule') && env.MODAL_TOKEN_ID != '' }}
+        run: |
+          pip install modal
+          modal run training/modal_app.py --arch "lstm transformer" --epochs 30
+          python training/register_deep.py
+      - name: Train deep models on CPU (no Modal token)
+        if: ${{ (inputs.deep || github.event_name == 'schedule') && env.MODAL_TOKEN_ID == '' }}
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu onnx onnxruntime
+          EVAL=$(ls -d models/storm/gbt-*-eval | tail -1); PROD=${EVAL%-eval}
+          python training/train_deep.py --data data/processed --arch lstm transformer --epochs 12 \
+            --gbt-eval $EVAL/storm.joblib --gbt-prod $PROD/storm.joblib --register
+      - name: Export experiment summary
+        run: python training/export_mlflow.py --out reports/experiments.json
+      - name: Publish model versions as GitHub Releases
+        run: python training/release_models.py
+      - name: Commit registry + reports
+        run: |
+          git config user.name solarstorm-bot && git config user.email solarstorm-bot@users.noreply.github.com
+          git add models/registry.json reports/
+          git commit -m "Models: retrain $(date -u +%F)" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main
+      - name: Save MLflow store (mlflow branch)
+        if: always()
+        run: |
+          [ -f mlruns.db ] || exit 0
+          mkdir -p /tmp/m && cp mlruns.db /tmp/m/ && cd /tmp/m && git init -q -b mlflow && git add -A
+          git -c user.name=solarstorm-bot -c user.email=solarstorm-bot@users.noreply.github.com commit -qm "mlflow $(date -u +%FT%TZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" mlflow
+      - name: Redeploy with the new models
+        run: gh workflow run hourly.yml --ref main || true
