@@ -72,8 +72,11 @@ class BinaryGBT:
         return self.booster.predict(X[self.features], num_iteration=self.best_iteration or None)
 
     def predict_proba(self, X: pd.DataFrame) -> np.ndarray:
+        """Calibrated probability, kept off exact 0/1: isotonic steps can hit 0 where the validation
+        years had no events, but "impossible" is never a fair space-weather forecast."""
         p = self.raw(X)
-        return np.clip(self.calibrator.transform(p), 0, 1) if self.calibrator else p
+        p = self.calibrator.transform(p) if self.calibrator else p
+        return np.clip(p, 0.001, 0.999)
 
     def importance(self) -> pd.Series:
         return pd.Series(self.booster.feature_importance("gain"), index=self.features).sort_values(ascending=False)

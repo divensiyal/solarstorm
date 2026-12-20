@@ -55,7 +55,7 @@ export async function getJSON<T>(path: string, base = API): Promise<T> {
 }
 
 export const pct = (p: number | null | undefined, digits = 0) =>
-  p == null || Number.isNaN(p) ? "—" : `${(100 * p).toFixed(digits)}%`;
+  p == null || Number.isNaN(p) ? "—" : p > 0 && p < 0.5 * 10 ** -(digits + 2) * 2 ? `<${(10 ** -digits).toString()}%` : `${(100 * p).toFixed(digits)}%`;
 export const num = (x: number | null | undefined, d = 1) => (x == null || Number.isNaN(x) ? "—" : x.toFixed(d));
 
 export function kpLabel(kp: number | null | undefined): string {
